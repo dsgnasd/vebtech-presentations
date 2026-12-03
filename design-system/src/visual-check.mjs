@@ -38,7 +38,7 @@ export function collectVisuals() {
   });
 }
 
-const CHART = ['BarChart', 'StackedBar', 'LineChart', 'AreaChart', 'DonutChart', 'Waterfall', 'ComboChart', 'BreakdownBar', 'MeterList', 'PlanFactCard', 'Funnel'];
+const CHART = ['BarChart', 'StackedBar', 'LineChart', 'AreaChart', 'DonutChart', 'Waterfall', 'ComboChart', 'BreakdownBar', 'MeterList', 'PlanFactCard', 'Funnel', 'PlanFactPeriods', 'PlanFactMatrix', 'PeriodModel', 'MilestoneTimeline'];
 const SCHEME = ['Timeline', 'VerticalTimeline', 'PhaseTimeline', 'Roadmap', 'ProcessFlow', 'Cycle', 'Pyramid', 'Matrix2x2', 'OrgChart'];
 const TABLE = ['DataTable', 'StatusTable', 'ComparisonTable'];
 const NUMBER = ['KpiCard', 'KpiSlide', 'CaseSlide', 'FactList', 'ProgressBar'];
