@@ -1,0 +1,20 @@
+<!-- @dsCard group="Молекулы" height=620 width=1920 -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>PlanFactMatrix</title>
+<style>html,body{margin:0;background:var(--surface);font-family:var(--font-sans);color:var(--ink)}#root{padding:48px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Webtech, h = React.createElement;
+var { Card, Legend, PlanFactMatrix } = W;
+const view = /* @__PURE__ */ h(Card, { title: "Затраты на развитие", meta: /* @__PURE__ */ h(Legend, { items: [{ label: "План", color: "var(--chart-other)" }, { label: "Факт", color: "var(--chart-1)" }] }) }, /* @__PURE__ */ h(PlanFactMatrix, { scale: "row", categoryHeader: "Статья, тыс. BYN", periods: ["1 кв.", "2 кв.", "3 кв."], rows: [
+  { label: "Обучение", plan: [99.5, 62.6, 44.4], fact: [56.8, 36.9, 8.5] },
+  { label: "Маркетинг", plan: [14.6, 8.1, 27.6], fact: [8.5, 0.8, 1.1] },
+  { label: "R&D", plan: [561.4, 561.4, 561.4], fact: [141, 274.5, 340.5] }
+] }));
+ReactDOM.createRoot(document.getElementById('root')).render(view);
+</script>
+</body>
+</html>

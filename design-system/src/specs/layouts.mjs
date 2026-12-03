@@ -204,10 +204,10 @@ ${COMMON}
 const f1 = (v) => W.fmt(v, { digits: 1, minDigits: 1 });
 const s = <DashboardSlide overline="Ключевые показатели эффективности" title="Прибыль вдвое выше плана, выручка отстаёт на 10%" meta="Отчёт · I квартал 2026" section="Итоги" page={3} total={12}
   cards={[
-    { title: 'Выручка', tone: 'tint', unit: 'тыс. BYN', plan: 11304.8, fact: 10146.3, rows: [{ label: 'Отчётность', value: 10412.5 }] },
-    { title: 'Чистая прибыль', unit: 'тыс. BYN', plan: 623.3, fact: 1330.9, rows: [{ label: 'Отчётность', value: 1647.3 }] },
+    { title: 'Выручка', tone: 'tint', unit: 'тыс. BYN', plan: 7420.5, fact: 6815.4, rows: [{ label: 'Отчётность', value: 6990.2 }] },
+    { title: 'Чистая прибыль', unit: 'тыс. BYN', plan: 405.2, fact: 865.1, rows: [{ label: 'Отчётность', value: 1070.4 }] },
     { title: 'Рентабельность услуг', unit: '%', plan: 16.9, fact: 17.3, rows: [{ label: 'Отчётность', value: 21.1 }], format: (v) => f1(v) + '%' },
-    { title: 'Операционные затраты', unit: 'тыс. BYN', better: 'lower', plan: 9674.6, fact: 8650, rows: [{ label: 'Отчётность', value: 8599.8 }] },
+    { title: 'Операционные затраты', unit: 'тыс. BYN', better: 'lower', plan: 6280.3, fact: 5615, rows: [{ label: 'Отчётность', value: 5582.6 }] },
   ]}
   aside={[
     <Card key="why" tone="warning" icon="triangle-alert" title="Причины недополучения выручки">
@@ -216,9 +216,9 @@ const s = <DashboardSlide overline="Ключевые показатели эфф
     </Card>,
     <Card key="ai" icon="sparkles" title="Ставка ИИ-ресурса">
       <MeterList layout="inline" items={[
-        { label: 'Ресурсный план', value: 18.25, display: '18,25' },
-        { label: 'Выделено', value: 5.08, display: '5,08' },
-        { label: 'Использовано', value: 2.96, display: '2,96' },
+        { label: 'Ресурсный план', value: 11.86, display: '11,86' },
+        { label: 'Выделено', value: 3.3, display: '3,30' },
+        { label: 'Использовано', value: 1.92, display: '1,92' },
       ]} />
     </Card>,
   ]} />;`, { since: '1.9.0', status: 'beta', source: 'reviews/2026-09-24-plan-fact.md' }),

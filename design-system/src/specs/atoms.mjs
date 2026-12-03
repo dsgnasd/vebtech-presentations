@@ -101,7 +101,7 @@ const view = (
 - Кавычки «ёлочки», тире — длинное (—), числа с неразрывным пробелом: 1 250 тыс. BYN.
 
 ## Пропсы
-\`variant\` ('lead' | 'body' | 'body-strong' | 'caption'), \`tone\` ('ink' | 'secondary' | 'muted' | 'brand' | 'onbrand'), \`as\`.
+\`variant\` ('lead' | 'body' | 'body-strong' | 'caption' | 'caption-sm' — 20px, второстепенное в плотных блоках | 'caption-xs' — 16px, предел для очень плотных слайдов), \`tone\` ('ink' | 'secondary' | 'muted' | 'brand' | 'onbrand'), \`as\`.
 `,
     code: `
 const view = (
@@ -337,15 +337,16 @@ const view = (
 );`,
   },
   {
-    name: 'Callout', group: G_MOL, height: 460, width: 1600,
+    name: 'Callout', group: G_MOL, height: 700, width: 1600,
     readme: `
 Плашка-акцент: вывод, важное примечание, предупреждение. Иконка + заголовок + текст на светлой подложке соответствующего тона.
 
 ## Тона
 \`accent\` (главный вывод, цель — одна на слайд; бирюзовая подложка \`accent-50\`, иконка \`ink\` на плашке \`accent\`), \`brand\` (идея, примечание — белая карточка с рамкой \`line\`), \`info\`, \`success\` (результат), \`warning\` (риск), \`danger\` (проблема, блокер).
+- \`note\` (с 1.22.0) — примечание к соседнему блоку: расшифровка формулы, сноска, пояснение. Подложка \`surface-tint\`, кегль подписи 24px \`ink-secondary\`, без иконки (если не задана \`icon\`). Не акцент — фокус остаётся на визуале.
 
 ## Правила
-- Одна плашка на слайд. Не используйте как контейнер для списка — только для одной мысли.
+- Одна плашка на слайд (\`note\` не считается). Не используйте как контейнер для списка — только для одной мысли.
 - Без цветной полосы слева: тон передаётся фоном и иконкой.
 `,
     code: `
@@ -353,6 +354,7 @@ const view = (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
     <Callout tone="accent" title="Главный вывод">Облачные продукты дают 45% выручки и растут вдвое быстрее рынка</Callout>
     <Callout tone="warning" title="Риск">Сроки поставки оборудования сдвигаются на 3–4 недели</Callout>
+    <Callout tone="note" title="Расходы из прибыли от реализации"><BulletList size="sm" marker="dot" items={['Премии и взносы', 'Корпоративные мероприятия', 'Командировки и прочие расходы']} /></Callout>
   </div>
 );`,
   },
@@ -362,7 +364,7 @@ const view = (
 Карточка с шапкой: иконка, заголовок, справа единицы или мета. Контейнер для дашбордов (PlanFactCard, панель пояснений в DashboardSlide).
 
 ## Пропсы
-\`tone\`, \`icon\`, \`overline\` (роль над заголовком: «Заказчик», «Поставщик» — с 1.10.0), \`title\`, \`meta\` (единицы, период), \`children\`.
+\`tone\`, \`emphasis\` (с 1.22.0: обводка \`brand-400\` у одной фокусной карточки, когда рядом — поясняющие), \`icon\`, \`overline\` (роль над заголовком: «Заказчик», «Поставщик» — с 1.10.0), \`title\`, \`meta\` (единицы, период), \`children\`.
 
 ## Тона
 - \`outline\` (по умолчанию) — белая с рамкой \`line\`, как Callout \`brand\` и колонки ComparisonSlide. При печати рамка — \`line-strong\`.
@@ -379,11 +381,12 @@ const view = (
     <Card title="Выручка" meta="тыс. BYN"><Text variant="body" tone="secondary">Белая карточка с рамкой line — основа дашборда.</Text></Card>
     <Card tone="tint" icon="target" title="Цель квартала"><Text variant="body" tone="secondary">Тинт brand-50 — одна область на слайд.</Text></Card>
     <Card tone="warning" icon="triangle-alert" title="Причины отклонения"><Text variant="body" tone="secondary">Пояснение к недовыполнению плана.</Text></Card>
+    <Card emphasis title="Недозагрузка и незавершённые работы"><Text variant="body" tone="secondary">Фокусная карточка: соседние её поясняют.</Text></Card>
   </div>
 );`,
   },
   {
-    name: 'MeterList', group: G_MOL, height: 560, width: 1920, source: 'reviews/2026-09-24-plan-fact.md', since: '1.9.0', status: 'beta',
+    name: 'MeterList', group: G_MOL, height: 860, width: 1920, source: 'reviews/2026-09-24-plan-fact.md', since: '1.9.0', status: 'beta',
     readme: `
 Строки «подпись — полоса — значение» на общей шкале: план и факт, ресурсы, лимиты. Длины полос сравнимы между строками.
 
@@ -394,6 +397,7 @@ const view = (
 - \`valueHeader\` — заголовок колонки значений («Ставка»).
 - \`base\` (true): первая строка — сравнительная база \`chart-other\` (план), следующие — \`chart-1\`, \`chart-2\`… Без базы — сразу \`chart-1…\`.
 - \`format\` — форматирование чисел (по умолчанию \`fmt\`, ru-BY).
+- \`layers=[{ label, color? }]\` (с 1.22.0) — вложенные полосы на одной дорожке: «План ⊃ Факт ⊃ Оплачено». Порядок — от большей величины к меньшей, у строки \`values\` в том же порядке, \`highlight\` — выделенная строка (текущий период). Числа — колонками справа, легенда над ними (\`legend={false}\` — убрать, например, когда легенда в шапке карточки). \`layout="inline"\` — строка «подпись | полоса | числа», ниже вдвое. Цвета: первый слой \`chart-other\`, дальше \`chart-1\`, \`chart-2\`.
 
 ## Правила
 - Одна шкала на список. Разные единицы (тыс. BYN и %) — разные списки.
@@ -402,12 +406,17 @@ const view = (
 `,
     code: `
 const view = (
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 96 }}>
-    <MeterList items={[{ label: 'План', value: 11304.8 }, { label: 'Факт', value: 10146.3 }, { label: 'Отчётность', value: 10412.5 }]} format={(v) => W.fmt(v, { digits: 1, minDigits: 1 })} />
+  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 96, rowGap: 48 }}>
+    <MeterList items={[{ label: 'План', value: 7420.5 }, { label: 'Факт', value: 6815.4 }, { label: 'Отчётность', value: 6990.2 }]} format={(v) => W.fmt(v, { digits: 1, minDigits: 1 })} />
     <MeterList valueHeader="Ставка" items={[
-      { label: 'Ресурсный план', value: 18.25, display: '18,25', caption: '8 908,25 ч/ч · 769 095,24 BYN' },
-      { label: 'Выделенный ресурс', value: 5.08, display: '5,08', caption: '2 526,47 ч/ч · 272 690,31 BYN' },
-      { label: 'Использовано', value: 2.96, display: '2,96', caption: '1 441,50 ч/ч · 155 868,11 BYN' },
+      { label: 'Ресурсный план', value: 11.86, display: '11,86', caption: '5 790,40 ч/ч · 499 900,00 BYN' },
+      { label: 'Выделенный ресурс', value: 3.3, display: '3,30', caption: '1 642,20 ч/ч · 177 250,00 BYN' },
+      { label: 'Использовано', value: 1.92, display: '1,92', caption: '936,90 ч/ч · 101 310,00 BYN' },
+    ]} />
+    <MeterList layers={[{ label: 'План' }, { label: 'Факт' }, { label: 'Оплачено' }]} format={(v) => W.fmt(v, { digits: 1, minDigits: 1 })} items={[
+      { label: '1 кв.', values: [725.2, 262, 33.9] },
+      { label: '2 кв.', values: [873.6, 381, 155.7] },
+      { label: '3 кв.', values: [717.8, 595.4, 361.1], highlight: true },
     ]} />
   </div>
 );`,
@@ -435,9 +444,78 @@ const view = (
     code: `
 const view = (
   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
-    <PlanFactCard title="Выручка" tone="tint" unit="тыс. BYN" plan={11304.8} fact={10146.3} rows={[{ label: 'Отчётность', value: 10412.5 }]} />
-    <PlanFactCard title="Чистая прибыль" unit="тыс. BYN" plan={623.3} fact={1330.9} rows={[{ label: 'Отчётность', value: 1647.3 }]} />
-    <PlanFactCard title="Операционные затраты" unit="тыс. BYN" better="lower" plan={9674.6} fact={8650} rows={[{ label: 'Отчётность', value: 8599.8 }]} />
+    <PlanFactCard title="Выручка" tone="tint" unit="тыс. BYN" plan={7420.5} fact={6815.4} rows={[{ label: 'Отчётность', value: 6990.2 }]} />
+    <PlanFactCard title="Чистая прибыль" unit="тыс. BYN" plan={405.2} fact={865.1} rows={[{ label: 'Отчётность', value: 1070.4 }]} />
+    <PlanFactCard title="Операционные затраты" unit="тыс. BYN" better="lower" plan={6280.3} fact={5615} rows={[{ label: 'Отчётность', value: 5582.6 }]} />
+  </div>
+);`,
+  },
+  {
+    name: 'PlanFactPeriods', group: G_MOL, height: 560, width: 1920, source: 'reviews/2026-12-03-kvartalnyi-otchet.md', since: '1.22.0', status: 'beta',
+    readme: `
+План и факт по периодам: ряд «Факт» над столбцами, ряд «План» под осью, пары столбцов и пунктир динамики факта. Подпись ряда — один раз слева, у чисел её нет. Для отчёта, где важны и отклонение в квартале, и динамика между кварталами.
+
+## Пропсы
+- \`periods\` («1 кв.», «2 кв.»…), \`plan\`, \`fact\` — массивы одной длины, 2–6 периодов.
+- \`highlight\` — индекс выделенного периода (по умолчанию последний, \`null\` — без выделения): подложка \`surface-tint\` на всю колонку.
+- \`labels={{ plan, fact }}\`, \`format\`, \`trend\` (пунктир факта, по умолчанию да), \`height\` (столбцы, 160), \`max\` — общая шкала для соседних карточек, \`title\` — для скринридера.
+
+## Правила
+- Внутри Card: название показателя — заголовком, единицы — в \`meta\`. Несколько карточек одного слайда — одинаковые, в сетке.
+- План — \`chart-other\`, факт — \`chart-1\`. Отклонение не красится: цвет статуса — только вместе со Status.
+- Числа — как в источнике или округлённые по согласованию (верность исходнику). % выполнения и разницы — только если их разрешили считать.
+`,
+    code: `
+const view = (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
+    <Card title="Выручка" meta="тыс. BYN"><PlanFactPeriods periods={['1 кв.', '2 кв.', '3 кв.']} plan={[7420, 8610, 8935]} fact={[6815, 8390, 7263]} /></Card>
+    <Card title="Операционные затраты" meta="тыс. BYN"><PlanFactPeriods periods={['1 кв.', '2 кв.', '3 кв.']} plan={[6980, 7771, 8493]} fact={[6111, 7087, 6899]} /></Card>
+    <Card title="Рентабельность продаж"><PlanFactPeriods periods={['1 кв.', '2 кв.', '3 кв.']} plan={[5, 9, 6]} fact={[12, 18, 9]} format={(v) => v + '%'} height={120} /></Card>
+  </div>
+);`,
+  },
+  {
+    name: 'PlanFactMatrix', group: G_MOL, height: 620, width: 1920, source: 'reviews/2026-12-03-kvartalnyi-otchet.md', since: '1.22.0', status: 'beta',
+    readme: `
+Таблица «категории × периоды», в каждой ячейке пара полос план/факт с числами. Для статей затрат, направлений, проектов по кварталам, когда важны все числа и видно, где факт отстаёт.
+
+## Пропсы
+- \`periods\`, \`rows=[{ label, plan: [], fact: [] }]\`, \`categoryHeader\` — заголовок первой колонки.
+- \`scale\`: \`shared\` (по умолчанию) — одна шкала на таблицу; \`row\` — своя у каждой строки, чтобы малые статьи были видны. При \`row\` внизу сноска «Длины полос сравнимы внутри строки…» (\`note\` — своя, \`null\` — убрать нельзя без причины).
+- \`highlight\` — выделенный период (по умолчанию последний), \`labels\`, \`format\` (по умолчанию два знака).
+
+## Правила
+- До 6 строк и 4 периодов на слайде. Больше — DataTable в приложение.
+- Легенда план/факт — в \`meta\` карточки (Legend). Итог или вывод — строкой под таблицей (Callout), не в таблице.
+`,
+    code: `
+const view = (
+  <Card title="Затраты на развитие" meta={<Legend items={[{ label: 'План', color: 'var(--chart-other)' }, { label: 'Факт', color: 'var(--chart-1)' }]} />}>
+    <PlanFactMatrix scale="row" categoryHeader="Статья, тыс. BYN" periods={['1 кв.', '2 кв.', '3 кв.']} rows={[
+      { label: 'Обучение', plan: [99.5, 62.6, 44.4], fact: [56.8, 36.9, 8.5] },
+      { label: 'Маркетинг', plan: [14.6, 8.1, 27.6], fact: [8.5, 0.8, 1.1] },
+      { label: 'R&D', plan: [561.4, 561.4, 561.4], fact: [141, 274.5, 340.5] },
+    ]} />
+  </Card>
+);`,
+  },
+  {
+    name: 'Formula', group: G_MOL, height: 260, width: 1400, source: 'reviews/2026-12-03-kvartalnyi-otchet.md', since: '1.22.0', status: 'beta',
+    readme: `
+Формула дробью: «показатель = числитель / знаменатель × 100%». Поясняет, как считается метрика, рядом с её графиком.
+
+## Пропсы
+\`label\` (показатель, можно не указывать, если он в заголовке карточки), \`numerator\`, \`denominator\` (ReactNode, сноска — \`<sup>*</sup>\`), \`prefix\` (по умолчанию «=»), \`suffix\` («× 100%»).
+
+## Правила
+- Кегль подписи 24px, цвет \`ink-secondary\`: формула — пояснение, не акцент.
+- Расшифровка слагаемых — рядом в Callout \`tone="note"\`, связанная звёздочкой.
+`,
+    code: `
+const view = (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
+    <Formula label="Рентабельность продаж" numerator="чистая прибыль" denominator="выручка" suffix="× 100%" />
+    <Formula numerator={<>прибыль от реализации<sup>*</sup></>} denominator="выручка − прибыль от реализации" suffix="× 100%" />
   </div>
 );`,
   },

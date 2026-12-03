@@ -14,8 +14,8 @@ export function Icon(p: Base & { name: string; size?: number; strokeWidth?: numb
 export const iconNames: string[];
 /** Заголовок: display 96, h1 64, h2 48, h3 36. */
 export function Heading(p: Base & { level?: 'display' | 'h1' | 'h2' | 'h3'; as?: string; tone?: 'ink' | 'secondary' | 'brand' | 'onbrand'; children: ReactNode }): JSX.Element;
-/** Текст: lead 32, body 28, body-strong 28/600, caption 24. */
-export function Text(p: Base & { variant?: 'lead' | 'body' | 'body-strong' | 'caption'; tone?: 'ink' | 'secondary' | 'muted' | 'brand' | 'onbrand'; as?: string; children: ReactNode }): JSX.Element;
+/** Текст: lead 32, body 28, body-strong 28/600, caption 24, caption-sm 20 (плотные блоки), caption-xs 16 (предел, очень плотные слайды). */
+export function Text(p: Base & { variant?: 'lead' | 'body' | 'body-strong' | 'caption' | 'caption-sm' | 'caption-xs'; tone?: 'ink' | 'secondary' | 'muted' | 'brand' | 'onbrand'; as?: string; children: ReactNode }): JSX.Element;
 /** Надзаголовок: 24px, заглавные, brand-strong. */
 export function Overline(p: Base & { tone?: 'brand' | 'onbrand' | 'muted'; children: ReactNode }): JSX.Element;
 /** Бейдж-метка. Тона success/warning/danger получают иконку автоматически. */
@@ -39,7 +39,8 @@ export function IconFeature(p: Base & { icon?: string; title?: ReactNode; layout
 type ListItem = string | { text: ReactNode; title?: ReactNode; marker?: 'hex' | 'number' | 'dot' | 'check' | 'cross' };
 export function BulletList(p: Base & { items: ListItem[]; marker?: 'hex' | 'number' | 'dot' | 'check' | 'cross'; size?: 'body' | 'lead' | 'sm'; columns?: number }): JSX.Element;
 export function Quote(p: Base & { author?: string; role?: string; size?: 'md' | 'lg'; children: ReactNode }): JSX.Element;
-export function Callout(p: Base & { tone?: 'brand' | 'accent' | 'info' | 'success' | 'warning' | 'danger'; title?: ReactNode; icon?: string; children?: ReactNode }): JSX.Element;
+export function Callout(p: Base & { tone?: 'brand' | 'accent' | 'info' | 'success' | 'warning' | 'danger' | 'note'; title?: ReactNode; icon?: string; children?: ReactNode }): JSX.Element;
+export function Formula(p: Base & { label?: ReactNode; numerator: ReactNode; denominator: ReactNode; prefix?: ReactNode; suffix?: ReactNode }): JSX.Element;
 export function Legend(p: Base & { items: { label: ReactNode; color?: string; shape?: 'square' | 'circle' | 'line' }[] }): JSX.Element;
 export function TimelineStep(p: Base & { date: ReactNode; title: ReactNode; status?: Step3; children?: ReactNode }): JSX.Element;
 export function ChartHeader(p: Base & { title: ReactNode; subtitle?: string; unit?: string }): JSX.Element;
@@ -49,7 +50,7 @@ export function SlideHeader(p: Base & { overline?: ReactNode; title: ReactNode; 
 
 /* ---------- Списки, статусы, таймлайны ---------- */
 export function Checklist(p: Base & { items: { text: ReactNode; note?: ReactNode; meta?: ReactNode; status?: 'done' | 'progress' | 'todo' | 'blocked'; done?: boolean }[] }): JSX.Element;
-export function NestedList(p: Base & { items: { title: ReactNode; items?: ReactNode[] }[]; numbered?: boolean }): JSX.Element;
+export function NestedList(p: Base & { items: { title: ReactNode; items?: ReactNode[] }[]; numbered?: boolean; columns?: number; numberItems?: boolean }): JSX.Element;
 /** Статус: цвет + иконка + слово. */
 export function Status(p: Base & { status?: StatusKind; label?: ReactNode; variant?: 'pill' | 'text' | 'large' }): JSX.Element;
 export const statusKinds: StatusKind[];
@@ -75,7 +76,7 @@ export function ComboChart(p: ChartBase & { categories: string[]; bars: Series; 
 export function Sparkline(p: Base & { values: number[]; width?: number; height?: number; color?: string; title?: string }): JSX.Element;
 
 /* ---------- Диаграммы и таблицы ---------- */
-export function ProcessFlow(p: Base & { steps: { title: ReactNode; text?: ReactNode; icon?: string }[]; numbered?: boolean }): JSX.Element;
+export function ProcessFlow(p: Base & { steps: { title: ReactNode; text?: ReactNode; icon?: string; tone?: 'brand' | 'success' | 'warning' | 'danger' }[]; numbered?: boolean; operators?: string[]; compact?: boolean }): JSX.Element;
 export function Funnel(p: Base & { stages: { label: string; value: number }[]; width?: number; format?: Fmt; showConversion?: boolean }): JSX.Element;
 /** x, y — от 0 до 1. quadrants: [левый верхний, правый верхний, левый нижний, правый нижний]. */
 export function Matrix2x2(p: Base & { xLabel: string; yLabel: string; quadrants?: string[]; items: { label: string; x: number; y: number; accent?: boolean }[]; size?: number }): JSX.Element;
@@ -83,7 +84,7 @@ type Person = { name: string; role: string; photo?: string };
 export function OrgChart(p: Base & { root: Person; children: (Person & { team?: string[] })[] }): JSX.Element;
 export function Cycle(p: Base & { steps: { title: string; icon?: string }[]; size?: number; center?: ReactNode }): JSX.Element;
 export function Pyramid(p: Base & { levels: { title: ReactNode; text?: ReactNode }[]; width?: number; variant?: 'pyramid' | 'layers' }): JSX.Element;
-export function DataTable(p: Base & { columns: { title: ReactNode; key?: string; align?: 'left' | 'right'; width?: number }[]; rows: (ReactNode[] | Record<string, ReactNode>)[]; highlightRow?: number; zebra?: boolean }): JSX.Element;
+export function DataTable(p: Base & { columns: { title: ReactNode; key?: string; align?: 'left' | 'right'; width?: number; format?: (v: any) => ReactNode; bar?: { max?: number; color?: string } }[]; rows: (ReactNode[] | Record<string, ReactNode>)[]; highlightRow?: number; zebra?: boolean; dense?: boolean }): JSX.Element;
 export function ComparisonTable(p: Base & { options: ReactNode[]; features: { name: ReactNode; values: (boolean | ReactNode)[] }[]; highlight?: number }): JSX.Element;
 
 /* ---------- Шаблоны ---------- */
@@ -117,9 +118,11 @@ export function ContactSlide(p: SlideCommon & { title?: ReactNode; subtitle?: Re
 
 // Дашборд (1.9.0, бета)
 export type CardTone = 'outline' | 'tint' | 'info' | 'warning' | 'danger' | 'success';
-export type MeterItem = { label: ReactNode; value: number; display?: ReactNode; caption?: ReactNode; color?: string };
-export function Card(p: Base & { tone?: CardTone; icon?: string; overline?: ReactNode; title?: ReactNode; meta?: ReactNode; children?: ReactNode }): JSX.Element;
-export function MeterList(p: Base & { items: MeterItem[]; max?: number; layout?: 'split' | 'inline'; valueHeader?: ReactNode; base?: boolean; format?: (v: number) => string }): JSX.Element;
+export type MeterItem = { label: ReactNode; value?: number; values?: number[]; highlight?: boolean; display?: ReactNode; caption?: ReactNode; color?: string };
+export function Card(p: Base & { tone?: CardTone; emphasis?: boolean; icon?: string; overline?: ReactNode; title?: ReactNode; meta?: ReactNode; children?: ReactNode }): JSX.Element;
+export function MeterList(p: Base & { items: MeterItem[]; max?: number; layout?: 'split' | 'inline'; valueHeader?: ReactNode; base?: boolean; layers?: { label: ReactNode; color?: string }[]; legend?: boolean; format?: (v: number) => string }): JSX.Element;
+export function PlanFactPeriods(p: Base & { periods: ReactNode[]; plan: number[]; fact: number[]; highlight?: number | null; labels?: { plan?: string; fact?: string }; format?: (v: number) => string; trend?: boolean; height?: number; max?: number; title?: string }): JSX.Element;
+export function PlanFactMatrix(p: Base & { periods: ReactNode[]; rows: { label: ReactNode; plan: number[]; fact: number[] }[]; scale?: 'shared' | 'row'; highlight?: number | null; labels?: { plan?: string; fact?: string }; format?: (v: number) => string; categoryHeader?: ReactNode; note?: ReactNode | null }): JSX.Element;
 export function planFactStatus(percent: number, better?: 'higher' | 'lower'): { status: StatusKind; label: string };
 export type PlanFactProps = { title: ReactNode; unit?: ReactNode; plan: number; fact: number; rows?: MeterItem[]; better?: 'higher' | 'lower'; status?: StatusKind; statusLabel?: string; percent?: number; labels?: { plan?: string; fact?: string }; format?: (v: number) => string; tone?: CardTone; icon?: string };
 export function PlanFactCard(p: Base & PlanFactProps): JSX.Element;
@@ -132,3 +135,5 @@ export function GridSlide(p: SlideCommon & { overline?: ReactNode; title: ReactN
 // Кейсы и хронология (1.10.0, бета)
 export function FactList(p: Base & { items: { icon?: string; label: ReactNode; value: ReactNode }[]; layout?: 'row' | 'column' }): JSX.Element;
 export function PhaseTimeline(p: Base & { start: string; end: string; width?: number; spans?: { from: string; to?: string; tone?: 'work' | 'waiting' }[]; milestones?: { date: string; label: ReactNode; dateLabel?: string; tone?: 'accent' }[]; phases?: { start: string; end: string; label: string }[]; legend?: { tone: 'work' | 'waiting'; label: string }[] | false; labelWidth?: number; title?: string }): JSX.Element;
+export function PeriodModel(p: Base & { scenarios: { title: ReactNode; tasks: { label: string; start?: number; end: number; row?: number; outcome?: 'done' | 'stopped' | 'overflow'; outcomeLabel?: string }[] }[]; width?: number; periodLabel?: ReactNode; afterLabel?: ReactNode; title?: string }): JSX.Element;
+export function MilestoneTimeline(p: Base & { start: string; end: string; stages?: { key: string; label: ReactNode; color?: string }[]; lanes: { label: ReactNode; highlight?: boolean; events: { date: string; label?: string; dateLabel?: string; milestone?: 'brand' | 'success' | 'danger' }[]; segments?: { from: number; to: number; stage?: string }[] }[]; width?: number; laneLabelWidth?: number; note?: ReactNode; title?: string }): JSX.Element;

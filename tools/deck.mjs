@@ -4,8 +4,10 @@
 //   node tools/deck.mjs intake <тема> <файлы…> [--title "Название"]   исходники → sources/, извлечение, бриф/вопросы/план
 //   node tools/deck.mjs extract <папка>                               повторно извлечь содержимое sources/
 //   node tools/deck.mjs new <тема> [--from 03] [--title "…"]          пустая презентация из шаблона (без исходников)
-//   node tools/deck.mjs stage <папка> <этап> [--note "…"]             перевести на этап; review и final — после проверок (final — и сверки чисел)
+//   node tools/deck.mjs stage <папка> <этап> [--note "…"]             перевести на этап; review и final — после проверок (final — и сверки чисел и текста)
 //        [--text-ok "причина"]                                        пропустить проверку визуальности, причина пишется в историю
+//   node tools/deck.mjs fidelity <папка> <строго|бережно|свободно>   режим верности исходнику (из брифа) → meta.json
+//        [--text …] [--structure …] [--numbers …] [--conclusions …]   ось иначе, чем общий режим
 //   node tools/deck.mjs build <папка|all> [--upgrade] [--no-pdf]      собрать HTML и PDF
 //   node tools/deck.mjs check <папка>                                 проверка дизайна: снимки слайдов, замечания, лист осмотра
 //   node tools/deck.mjs list                                          все презентации: этап, версия ДС
@@ -25,6 +27,7 @@ import * as cp from 'node:child_process';
 import { writeHints } from './suggest-visuals.mjs';
 import { writeCheck, reviewProblems } from './design-gate.mjs';
 import { collectNumbers, writeNumbers, numberProblems } from './number-check.mjs';
+import { writeText, textProblems } from './text-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DS = path.join(ROOT, 'design-system');
@@ -101,9 +104,13 @@ function cmdStage() {
     const bad = reviewProblems(dir);
     if (bad.length) throw new Error('Проверка дизайна не пройдена:\n  - ' + bad.join('\n  - ') + '\nПорядок — скил design-check.');
   }
+  const hasSources = fs.existsSync(path.join(dir, 'sources')) && fs.readdirSync(path.join(dir, 'sources')).length > 0;
+  if (stage === 'planned' && hasSources && !meta.fidelity) throw new Error('Не записан режим верности исходнику. Спросите пользователя (первый вопрос questions.md) и запишите ответ: node tools/deck.mjs fidelity <папка> <строго|бережно|свободно>');
   if (stage === 'final') {
     const bad = numberProblems(meta);
     if (bad.length) throw new Error('Сверка чисел не пройдена:\n  - ' + bad.join('\n  - '));
+    const txt = textProblems(meta);
+    if (txt.length) throw new Error('Сверка текста не пройдена:\n  - ' + txt.join('\n  - '));
   }
   if (['review', 'final'].includes(stage) && meta.visual && !meta.visual.ok) {
     const why = opt('text-ok');
@@ -174,7 +181,9 @@ async function buildOne(dir) {
   const vis = judge(await page.evaluate(collectVisuals));
   meta.visual = { ok: vis.ok, share: +vis.share.toFixed(2), kinds: vis.kinds, problems: vis.problems };
   meta.design = await writeCheck(page, dir, { code: fs.readFileSync(path.join(dir, 'deck.jsx'), 'utf8'), cut, over });
-  meta.numbers = writeNumbers(dir, await page.evaluate(collectNumbers), meta);
+  const blocks = await page.evaluate(collectNumbers);
+  meta.numbers = writeNumbers(dir, blocks, meta);
+  meta.text = writeText(dir, blocks, meta);
   writeMeta(dir, meta);
   const pdf = path.join(dir, path.basename(dir).replace(/^\d{4}-\d{2}-\d{2}-/, '') + '.pdf');
   await page.emulateMedia({ media: 'print' });
@@ -184,6 +193,26 @@ async function buildOne(dir) {
   console.log(report(vis));
   console.log(meta.design.summary);
   console.log(meta.numbers.summary);
+  console.log(meta.text.summary);
+}
+
+const MODES = { строго: 'strict', бережно: 'careful', свободно: 'free', strict: 'strict', careful: 'careful', free: 'free' };
+const AXES = ['text', 'structure', 'numbers', 'conclusions'];
+function cmdFidelity() {
+  const dir = path.resolve(arg), meta = readMeta(dir);
+  const all = rest[0] && !rest[0].startsWith('--') ? MODES[rest[0]] : null;
+  if (rest[0] && !rest[0].startsWith('--') && !all) throw new Error('Режим: строго, бережно или свободно');
+  const f = { ...(meta.fidelity || {}) };
+  for (const a of AXES) {
+    const v = opt(a);
+    if (v && v !== true && !MODES[v]) throw new Error(`--${a}: строго, бережно или свободно`);
+    f[a] = v && v !== true ? MODES[v] : all || f[a];
+    if (!f[a]) throw new Error(`Не задан режим оси ${a}: общий режим или --${a}`);
+  }
+  meta.fidelity = f;
+  writeMeta(dir, meta);
+  const ru = { strict: 'строго', careful: 'бережно', free: 'свободно' };
+  console.log(`${path.basename(dir)}: верность исходнику — текст ${ru[f.text]}, структура ${ru[f.structure]}, числа ${ru[f.numbers]}, выводы ${ru[f.conclusions]}. Сверка применится при следующей сборке.`);
 }
 
 async function cmdBuild() {
@@ -207,8 +236,9 @@ try {
   if (cmd === 'intake') await cmdIntake();
   else if (cmd === 'extract') await cmdExtract();
   else if (cmd === 'stage') cmdStage();
+  else if (cmd === 'fidelity') cmdFidelity();
   else if (cmd === 'new') await cmdNew();
   else if (cmd === 'build' || cmd === 'check') await cmdBuild();
   else if (cmd === 'list') cmdList();
-  else console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 22).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+  else console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 24).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
 } catch (e) { console.error('Ошибка:', e.message); process.exit(1); }

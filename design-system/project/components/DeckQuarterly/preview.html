@@ -1,0 +1,137 @@
+<!-- @dsCard group="Готовые презентации" height=820 width=1920 subtitle="Квартальный отчёт план/факт · 6 слайдов" page -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>DeckQuarterly</title>
+<style>html,body{margin:0;background:var(--surface);font-family:var(--font-sans);color:var(--ink)}#root{padding:48px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Webtech, h = React.createElement;
+var { TitleSlide, GridSlide, Card, PlanFactPeriods, Formula, Callout, BulletList, DataTable, Text, PeriodModel, Legend, MeterList, ProcessFlow, PlanFactMatrix, MilestoneTimeline, NestedList, ContactSlide, Deck } = W;
+const Q = ["1 кв.", "2 кв.", "3 кв."];
+const d2 = (v) => W.fmt(v, { digits: 2, minDigits: 2 });
+const pct = (v) => v + "%";
+const PF = [{ label: "План", color: "var(--chart-other)" }, { label: "Факт", color: "var(--chart-1)" }];
+const SPEC = (q, d, hl) => ({
+  label: q + " квартал",
+  highlight: hl,
+  events: [{ date: d[0] }, { date: d[1] }, { date: d[2], label: "Подписано*", milestone: "brand" }, { date: d[3] }, { date: d[4] }, { date: d[5], label: "Оплачено", milestone: "success" }],
+  segments: [{ from: 0, to: 1 }, { from: 1, to: 2, stage: "sign" }, { from: 2, to: 4, stage: "act" }, { from: 4, to: 5, stage: "wait" }]
+});
+const slides = [
+  /* @__PURE__ */ h(TitleSlide, { composition: "quiet", overline: "Отчёт руководству", title: "Итоги 3 квартала 2026 года", author: "Финансовая дирекция", date: "Октябрь 2026" }),
+  /* @__PURE__ */ h(
+    GridSlide,
+    {
+      overline: "Итоги 3 квартала 2026 года",
+      title: "Ключевые показатели эффективности",
+      areas: ["a b c", "d d e"],
+      rows: "auto 1fr",
+      section: "Итоги 3 квартала",
+      cells: [
+        /* @__PURE__ */ h(Card, { title: "Выручка", meta: "тыс. BYN" }, /* @__PURE__ */ h(PlanFactPeriods, { height: 72, periods: Q, plan: [7420, 8610, 8935], fact: [6815, 8390, 7263] })),
+        /* @__PURE__ */ h(Card, { title: "Операционные затраты", meta: "тыс. BYN" }, /* @__PURE__ */ h(PlanFactPeriods, { height: 72, periods: Q, plan: [6980, 7771, 8493], fact: [6111, 7087, 6899] })),
+        /* @__PURE__ */ h(Card, { title: "Чистая прибыль", meta: "тыс. BYN" }, /* @__PURE__ */ h(PlanFactPeriods, { height: 72, periods: Q, plan: [405, 880, 484], fact: [865, 1655, 742] })),
+        /* @__PURE__ */ h(Card, { title: "Рентабельность услуг" }, /* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "1.25fr 1fr", gap: 32, alignItems: "start" } }, /* @__PURE__ */ h("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ h(Formula, { numerator: /* @__PURE__ */ h(React.Fragment, null, "прибыль от реализации", /* @__PURE__ */ h("sup", null, "*")), denominator: "выручка − прибыль от реализации", suffix: "× 100%" }), /* @__PURE__ */ h(PlanFactPeriods, { height: 36, periods: Q, plan: [16, 20, 22], fact: [15, 26, 21], format: pct })), /* @__PURE__ */ h(Callout, { tone: "note", title: "* Что входит в расходы" }, /* @__PURE__ */ h(BulletList, { size: "sm", marker: "dot", items: ["Премии и взносы", "Корпоративные мероприятия", "Командировки, прочие расходы"] })))),
+        /* @__PURE__ */ h(Card, { title: "Рентабельность продаж" }, /* @__PURE__ */ h(Formula, { numerator: "чистая прибыль", denominator: "выручка", suffix: "× 100%" }), /* @__PURE__ */ h(PlanFactPeriods, { height: 36, periods: Q, plan: [5, 9, 6], fact: [12, 18, 9], format: pct }))
+      ]
+    }
+  ),
+  /* @__PURE__ */ h(
+    GridSlide,
+    {
+      overline: "Итоги 3 квартала 2026 года",
+      title: "Причины отклонения по выручке",
+      areas: ["a b", "a c"],
+      columns: "1.15fr 1fr",
+      rows: "auto 1fr",
+      section: "Итоги 3 квартала",
+      cells: [
+        /* @__PURE__ */ h(Card, { emphasis: true, title: "Недозагрузка и незавершённые работы" }, /* @__PURE__ */ h(
+          DataTable,
+          {
+            dense: true,
+            highlightRow: 2,
+            columns: [{ title: "Квартал" }, { title: "План, ч/д", align: "right", format: d2 }, { title: "Факт, ч/д", align: "right", format: d2 }, { title: "Недозагрузка", align: "right", format: pct }, { title: "Незавершённые", align: "right", format: pct }],
+            rows: [["1 кв.", 8642.7, 7350, 15, 20], ["2 кв.", 11217.7, 7811.1, 30, 7], ["3 кв.", 10125.2, 8077.8, 20, 12]]
+          }
+        ), /* @__PURE__ */ h(Text, { variant: "body", tone: "secondary" }, "Причину незавершённых работ отражает волатильность бэклога — изменчивость состава и объёма задач:"), /* @__PURE__ */ h(
+          DataTable,
+          {
+            dense: true,
+            highlightRow: 2,
+            columns: [{ title: "Квартал" }, { title: "План", align: "right" }, { title: "Добавлено", align: "right" }, { title: "Остановлено", align: "right" }, { title: "Волатильность", align: "right", format: (v) => W.fmt(v, { digits: 2, minDigits: 2 }) + "%", bar: { max: 40 } }],
+            rows: [["1 кв.", 256, 71, 22, 36.33], ["2 кв.", 309, 41, 32, 23.62], ["3 кв.", 306, 43, 27, 22.88]]
+          }
+        )),
+        /* @__PURE__ */ h(Card, { title: "Упрощённая модель" }, /* @__PURE__ */ h(PeriodModel, { width: 780, scenarios: [
+          { title: "План", tasks: [{ label: "Задача 1", start: 0, end: 1, outcome: "done" }] },
+          { title: "Волатильность", tasks: [{ label: "Задача 1", start: 0, end: 0.4, outcome: "stopped" }, { label: "Задача 2", start: 0.4, end: 1.3, row: 1, outcome: "overflow", outcomeLabel: "Не завершено" }] }
+        ] })),
+        /* @__PURE__ */ h(Card, { title: "Аналитика, ч/д", meta: /* @__PURE__ */ h(Legend, { items: [{ label: "План", color: "var(--chart-other)" }, { label: "Факт", color: "var(--chart-1)" }, { label: "Оплачено", color: "var(--chart-2)" }] }) }, /* @__PURE__ */ h(MeterList, { layout: "inline", legend: false, layers: [{ label: "План" }, { label: "Факт" }, { label: "Оплачено" }], format: d2, items: [
+          { label: "1 кв.", values: [725.2, 262, 33.9] },
+          { label: "2 кв.", values: [873.6, 381, 155.7] },
+          { label: "3 кв.", values: [717.8, 595.4, 361.1], highlight: true }
+        ] }))
+      ]
+    }
+  ),
+  /* @__PURE__ */ h(
+    GridSlide,
+    {
+      overline: "Итоги 3 квартала 2026 года",
+      title: "Причины отклонения по операционным затратам",
+      areas: ["a", "b"],
+      rows: "auto 1fr",
+      section: "Итоги 3 квартала",
+      cells: [
+        /* @__PURE__ */ h(Card, { title: "Проблема планирования затрат" }, /* @__PURE__ */ h(ProcessFlow, { compact: true, operators: ["+", "→"], steps: [{ title: "Неизвестно, когда и сколько заплатит заказчик" }, { title: "Недостаток денежного потока" }, { icon: "circle-x", tone: "danger", title: "Отказ или пауза по плановым затратам" }] })),
+        /* @__PURE__ */ h(Card, { title: "Затраты на развитие", meta: /* @__PURE__ */ h(Legend, { items: PF }) }, /* @__PURE__ */ h(PlanFactMatrix, { scale: "row", categoryHeader: "Статья, тыс. BYN", periods: Q, rows: [
+          { label: "Обучение", plan: [99.5, 62.6, 44.4], fact: [56.8, 36.9, 8.5] },
+          { label: "Маркетинг", plan: [14.6, 8.1, 27.6], fact: [8.5, 0.8, 1.1] },
+          { label: "R&D", plan: [561.4, 561.4, 561.4], fact: [141, 274.5, 340.5] }
+        ] }))
+      ]
+    }
+  ),
+  /* @__PURE__ */ h(
+    GridSlide,
+    {
+      overline: "Итоги 3 квартала 2026 года",
+      title: "Подписание спецификации и оплата актов",
+      areas: ["a", "b"],
+      rows: "1fr auto",
+      section: "Итоги 3 квартала",
+      cells: [
+        /* @__PURE__ */ h(
+          MilestoneTimeline,
+          {
+            start: "2025-12",
+            end: "2026-11",
+            width: 1728,
+            note: "* дата предоплаты",
+            title: "Подписание спецификации и оплата актов по кварталам",
+            stages: [{ key: "sign", label: "Подписание" }, { key: "act", label: "До передачи акта", color: "var(--brand-300)" }, { key: "wait", label: "Ожидание оплаты", color: "var(--chart-other)" }],
+            lanes: [
+              SPEC(1, ["2025-12-18", "2026-01-08", "2026-03-20", "2026-04-02", "2026-05-12", "2026-06-01"]),
+              SPEC(2, ["2026-04-06", "2026-04-15", "2026-06-18", "2026-06-30", "2026-07-21", "2026-08-14"]),
+              SPEC(3, ["2026-07-08", "2026-07-20", "2026-09-10", "2026-10-01", "2026-10-20", "2026-11-12"], true)
+            ]
+          }
+        ),
+        /* @__PURE__ */ h(NestedList, { columns: 3, numberItems: true, items: [
+          { title: "Правки 1 квартала", items: ["03.02 Порядок приёмки", "11.03 Роли в команде"] },
+          { title: "Правки 2 квартала", items: ["28.04 Раздел о рисках", "09.06 Ресурсный план"] },
+          { title: "Правки 3 квартала", items: ["04.08 Перечень ПО", "19.08 Ресурсный план"] }
+        ] })
+      ]
+    }
+  ),
+  /* @__PURE__ */ h(ContactSlide, { title: "Вопросы?", subtitle: "Финансовая дирекция", contacts: [{ icon: "mail", value: "name@company.by" }, { icon: "phone", value: "+375 00 000-00-00" }, { icon: "globe", value: "www.company.by" }, { icon: "map-pin", value: "Минск, Беларусь" }] })
+];
+const view = /* @__PURE__ */ h(Deck, { layout: "grid", columns: 3 }, slides);
+ReactDOM.createRoot(document.getElementById('root')).render(view);
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@
 <script>
 var W = window.Webtech, h = React.createElement;
 var { Card, Text } = W;
-const view = /* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 } }, /* @__PURE__ */ h(Card, { title: "Выручка", meta: "тыс. BYN" }, /* @__PURE__ */ h(Text, { variant: "body", tone: "secondary" }, "Белая карточка с рамкой line — основа дашборда.")), /* @__PURE__ */ h(Card, { tone: "tint", icon: "target", title: "Цель квартала" }, /* @__PURE__ */ h(Text, { variant: "body", tone: "secondary" }, "Тинт brand-50 — одна область на слайд.")), /* @__PURE__ */ h(Card, { tone: "warning", icon: "triangle-alert", title: "Причины отклонения" }, /* @__PURE__ */ h(Text, { variant: "body", tone: "secondary" }, "Пояснение к недовыполнению плана.")));
+const view = /* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 } }, /* @__PURE__ */ h(Card, { title: "Выручка", meta: "тыс. BYN" }, /* @__PURE__ */ h(Text, { variant: "body", tone: "secondary" }, "Белая карточка с рамкой line — основа дашборда.")), /* @__PURE__ */ h(Card, { tone: "tint", icon: "target", title: "Цель квартала" }, /* @__PURE__ */ h(Text, { variant: "body", tone: "secondary" }, "Тинт brand-50 — одна область на слайд.")), /* @__PURE__ */ h(Card, { tone: "warning", icon: "triangle-alert", title: "Причины отклонения" }, /* @__PURE__ */ h(Text, { variant: "body", tone: "secondary" }, "Пояснение к недовыполнению плана.")), /* @__PURE__ */ h(Card, { emphasis: true, title: "Недозагрузка и незавершённые работы" }, /* @__PURE__ */ h(Text, { variant: "body", tone: "secondary" }, "Фокусная карточка: соседние её поясняют.")));
 ReactDOM.createRoot(document.getElementById('root')).render(view);
 </script>
 </body>

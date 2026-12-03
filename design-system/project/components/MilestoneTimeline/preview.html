@@ -1,0 +1,43 @@
+<!-- @dsCard group="Таймлайны" height=900 width=1920 -->
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>MilestoneTimeline</title>
+<style>html,body{margin:0;background:var(--surface);font-family:var(--font-sans);color:var(--ink)}#root{padding:48px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var W = window.Webtech, h = React.createElement;
+var { MilestoneTimeline } = W;
+const view = /* @__PURE__ */ h(
+  MilestoneTimeline,
+  {
+    start: "2025-12",
+    end: "2026-11",
+    note: "* дата предоплаты",
+    title: "Подписание спецификаций и оплата актов",
+    stages: [{ key: "sign", label: "Подписание" }, { key: "act", label: "До передачи акта", color: "var(--brand-300)" }, { key: "wait", label: "Ожидание оплаты", color: "var(--chart-other)" }],
+    lanes: [
+      {
+        label: "1 квартал",
+        events: [{ date: "2025-12-18", label: "Планирование" }, { date: "2026-01-08" }, { date: "2026-03-20", label: "Подписано*", milestone: "brand" }, { date: "2026-04-02" }, { date: "2026-05-12", label: "Акт" }, { date: "2026-06-01", label: "Оплачено", milestone: "success" }],
+        segments: [{ from: 0, to: 1 }, { from: 1, to: 2, stage: "sign" }, { from: 2, to: 4, stage: "act" }, { from: 4, to: 5, stage: "wait" }]
+      },
+      {
+        label: "2 квартал",
+        events: [{ date: "2026-04-06", label: "Планирование" }, { date: "2026-04-15" }, { date: "2026-06-18", label: "Подписано*", milestone: "brand" }, { date: "2026-06-30" }, { date: "2026-07-21", label: "Акт" }, { date: "2026-08-14", label: "Оплачено", milestone: "success" }],
+        segments: [{ from: 0, to: 1 }, { from: 1, to: 2, stage: "sign" }, { from: 2, to: 4, stage: "act" }, { from: 4, to: 5, stage: "wait" }]
+      },
+      {
+        label: "3 квартал",
+        highlight: true,
+        events: [{ date: "2026-07-08", label: "Планирование" }, { date: "2026-07-20" }, { date: "2026-09-10", label: "Подписано*", milestone: "brand" }, { date: "2026-10-01" }, { date: "2026-10-20", label: "Акт" }, { date: "2026-11-12", label: "Оплачено", milestone: "success" }],
+        segments: [{ from: 0, to: 1 }, { from: 1, to: 2, stage: "sign" }, { from: 2, to: 4, stage: "act" }, { from: 4, to: 5, stage: "wait" }]
+      }
+    ]
+  }
+);
+ReactDOM.createRoot(document.getElementById('root')).render(view);
+</script>
+</body>
+</html>

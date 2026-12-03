@@ -79,10 +79,12 @@ export function Quote({ children, author, role, size = 'md', className, style })
 
 /* ---------- Callout ---------- */
 const CALLOUT_ICON = { accent: 'lightbulb', brand: 'lightbulb', success: 'circle-check', warning: 'triangle-alert', danger: 'circle-x', info: 'info' };
+// tone="note" — примечание к соседнему блоку: кегль подписи, без иконки (если не задана), не акцент
 export function Callout({ tone = 'brand', title, icon, children, className, style }) {
+  const showIcon = tone !== 'note' || icon;
   return (
     <div className={cx('wt-callout', 'wt-callout-' + tone, className)} style={style}>
-      <span className="wt-callout-icon"><Icon name={icon || CALLOUT_ICON[tone] || 'info'} size={40} /></span>
+      {showIcon ? <span className="wt-callout-icon"><Icon name={icon || CALLOUT_ICON[tone] || 'info'} size={tone === 'note' ? 32 : 40} /></span> : null}
       <div>
         {title ? <div className="wt-callout-title">{nbsp(title)}</div> : null}
         {children ? <div className="wt-callout-text">{nbsp(children)}</div> : null}
@@ -161,3 +163,16 @@ export function SlideHeader({ overline, title, lead, aside, className, style }) 
 }
 
 export { Badge };
+
+/* ---------- Formula: формула дробью ---------- */
+// «Рентабельность = числитель / знаменатель × 100%». Числитель и знаменатель — ReactNode (можно со сноской <sup>*</sup>).
+export function Formula({ label, numerator, denominator, prefix = '=', suffix, className, style }) {
+  return (
+    <div className={cx('wt-formula', className)} style={style} role="math" aria-label={`${label ? label + ' ' : ''}${prefix} ${typeof numerator === 'string' ? numerator : ''} делить на ${typeof denominator === 'string' ? denominator : ''}${suffix ? ' ' + suffix : ''}`}>
+      {label ? <span className="wt-formula-label">{label}</span> : null}
+      {prefix ? <span className="wt-formula-op">{prefix}</span> : null}
+      <span className="wt-formula-frac"><span>{numerator}</span><span>{denominator}</span></span>
+      {suffix ? <span className="wt-formula-op">{suffix}</span> : null}
+    </div>
+  );
+}

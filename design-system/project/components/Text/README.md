@@ -8,7 +8,7 @@
 - Кавычки «ёлочки», тире — длинное (—), числа с неразрывным пробелом: 1 250 тыс. BYN.
 
 ## Пропсы
-`variant` ('lead' | 'body' | 'body-strong' | 'caption'), `tone` ('ink' | 'secondary' | 'muted' | 'brand' | 'onbrand'), `as`.
+`variant` ('lead' | 'body' | 'body-strong' | 'caption' | 'caption-sm' — 20px, второстепенное в плотных блоках | 'caption-xs' — 16px, предел для очень плотных слайдов), `tone` ('ink' | 'secondary' | 'muted' | 'brand' | 'onbrand'), `as`.
 
 ---
 _Статус: стабильный · с версии 1.0.0_

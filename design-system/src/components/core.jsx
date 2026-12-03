@@ -73,7 +73,7 @@ export function Heading({ level = 'h1', as, tone = 'ink', children, className, s
 
 export function Text({ variant = 'body', tone, as = 'p', children, className, style }) {
   const Tag = as;
-  const t = tone || (variant === 'caption' ? 'muted' : variant === 'lead' ? 'secondary' : 'ink');
+  const t = tone || (/^caption/.test(variant || '') ? 'muted' : variant === 'lead' ? 'secondary' : 'ink');
   return <Tag className={cx('wt-text', 'wt-t-' + variant, 'wt-tone-' + t, className)} style={style}>{nbsp(children)}</Tag>;
 }
 

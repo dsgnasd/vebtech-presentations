@@ -130,10 +130,14 @@ export function evalFormula(s, src) {
   try { const v = expr(); if (i < t.length || !Number.isFinite(v)) throw 0; return { v }; } catch { return { err: 'формула не читается' }; }
 }
 
+// Режим верности по числам (meta.fidelity.numbers): strict — как в исходнике, careful — можно округлять, free — можно считать
+export const numbersMode = (meta) => meta?.fidelity?.numbers || 'free';
+
 // Обоснование ненайденного числа; null — принято, иначе что не так
-export function judgeReason(x, reason, src) {
+export function judgeReason(x, reason, src, mode = 'free') {
   const r = (reason || '').trim();
   if (!r || r === '?') return 'нет обоснования';
+  if (mode !== 'free' && /^(?:=|допущение|пример|источник)/i.test(r)) return `режим чисел «${mode === 'strict' ? 'строго' : 'бережно'}»: расчёты, допущения и внешние числа не добавляются — убрать число или «ответ: …» пользователя`;
   if (r.startsWith('=')) {
     if (x.v === undefined) return 'формула годится только для чисел';
     const e = evalFormula(r.slice(1).split(/;|\/\//)[0], src);
@@ -145,7 +149,7 @@ export function judgeReason(x, reason, src) {
   return 'начните с «= формула», «ответ:», «источник:», «допущение:», «пример:», «общеизвестно:» или «не данные:»';
 }
 
-function readSources(dir) {
+export function readSources(dir) {
   const parts = [];
   const read = (f) => { try { parts.push(fs.readFileSync(f, 'utf8')); } catch { /* нет файла */ } };
   const ex = path.join(dir, 'extracted');
@@ -200,13 +204,14 @@ export function writeNumbers(dir, slides, meta) {
     }
   });
   const list = [...rows.entries()].map(([k, r]) => ({ ...r, reason: reasons.get(k) || '?' }));
-  const miss = list.filter((r) => r.st === 'missing').map((r) => ({ ...r, bad: judgeReason(r.x, r.reason, src) }));
+  const mode = numbersMode(meta);
+  const miss = list.filter((r) => r.st === 'missing').map((r) => ({ ...r, bad: judgeReason(r.x, r.reason, src, mode) }));
   const round = list.filter((r) => r.st === 'rounded');
-  const open = miss.filter((r) => r.bad);
+  const open = [...miss.filter((r) => r.bad), ...(mode === 'strict' ? round.map((r) => ({ ...r, bad: `округлено (в исходнике ${cell(r.from)}), а режим чисел «строго» — показать как в исходнике` })) : [])];
   fs.mkdirSync(path.join(dir, 'check'), { recursive: true });
   fs.writeFileSync(FILE(dir), `# Сверка чисел
 
-Найдено в исходниках: ${found}, округлено: ${round.length}, нет в исходниках: ${miss.length}, без обоснования: ${open.length}.
+Найдено в исходниках: ${found}, округлено: ${round.length}, нет в исходниках: ${miss.length}, без обоснования: ${open.length}. Режим чисел: ${{ strict: 'строго — только числа исходника', careful: 'бережно — можно округлять', free: 'свободно — можно считать' }[mode]}.
 
 ## Нет в исходниках
 Сначала исправить опечатки и лишние числа в \`deck.jsx\`. Остальным заполнить «Обоснование» и собрать снова: \`= (87 − 43) / 43 × 100\` (операнды из исходников, результат проверяется), \`ответ: …\` (что сказал пользователь), \`источник: …\` (внешняя публикация: издание, дата; если таких чисел много — сохранить текст в sources/ через intake), \`допущение: …\` (помечено на слайде), \`пример: …\`, \`общеизвестно: …\` (номер стандарта, закона), \`не данные: …\` (номер, название).
@@ -214,7 +219,7 @@ export function writeNumbers(dir, slides, meta) {
 | Слайд | Число | Где | Обоснование |
 |---|---|---|---|
 ${miss.map((r) => `| ${r.n} | ${cell(r.shown)} | ${r.ctx} | ${cell(r.reason)} |`).join('\n')}
-${open.some((r) => r.reason !== '?') ? '\nНе принято:\n' + open.filter((r) => r.reason !== '?').map((r) => `- слайд ${r.n}, ${r.shown}: ${r.bad}`).join('\n') + '\n' : ''}
+${mode === 'strict' && round.length ? '\nВ строгом режиме округления не допускаются: исправить в `deck.jsx`.\n' : ''}${open.some((r) => r.st === 'missing' && r.reason !== '?') ? '\nНе принято:\n' + open.filter((r) => r.st === 'missing' && r.reason !== '?').map((r) => `- слайд ${r.n}, ${r.shown}: ${r.bad}`).join('\n') + '\n' : ''}
 ## Округлено или в других единицах
 Проверить, что округление уместно и относится к тому же показателю.
 

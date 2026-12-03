@@ -14,6 +14,8 @@
 .wt-t-body { font-size: 28px; line-height: 40px; font-weight: 400; text-wrap: pretty; }
 .wt-t-body-strong { font-size: 28px; line-height: 40px; font-weight: 600; }
 .wt-t-caption { font-size: 24px; line-height: 32px; font-weight: 500; }
+.wt-t-caption-sm { font-size: 20px; line-height: 28px; font-weight: 500; }
+.wt-t-caption-xs { font-size: 16px; line-height: 22px; font-weight: 500; }
 .wt-t-overline { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .wt-tone-ink { color: var(--ink); }
 .wt-tone-secondary { color: var(--ink-secondary); }
@@ -689,3 +691,136 @@
 .wt-l-timeline .wt-tl-title { font-size: 36px; line-height: 44px; }
 .wt-l-timeline .wt-tl-text { font-size: 28px; line-height: 40px; }
 .wt-l-timeline .wt-tl-now { font-size: 28px; line-height: 40px; padding: 4px 24px; }
+
+/* ---------- 1.22.0: квартальный отчёт (reviews/2026-12-03-kvartalnyi-otchet.md) ---------- */
+/* Card emphasis — фокусная карточка */
+.wt-card-emphasis { box-shadow: inset 0 0 0 3px var(--brand-400), var(--shadow-soft); }
+
+/* Callout note — примечание к соседнему блоку */
+.wt-callout-note { background: var(--surface-tint); padding: 24px 32px; gap: 16px; }
+.wt-callout-note .wt-callout-icon { color: var(--brand-strong); }
+.wt-callout-note .wt-callout-title { font-size: 24px; line-height: 32px; }
+.wt-callout-note .wt-callout-text { font-size: 20px; line-height: 28px; color: var(--ink-secondary); }
+.wt-callout-note .wt-callout-title + .wt-callout-text { margin-top: 8px; }
+.wt-card-tint .wt-callout-note { background: var(--surface); }
+
+/* Formula */
+.wt-formula { display: inline-flex; align-items: center; gap: 12px; font: 500 20px/26px var(--font-sans); color: var(--ink-secondary); }
+.wt-formula-label { font-weight: 700; color: var(--ink); }
+.wt-formula-op { white-space: nowrap; }
+.wt-formula-frac { display: inline-flex; flex-direction: column; align-items: center; text-align: center; }
+.wt-formula-frac > span { padding: 0 8px; }
+.wt-formula-frac > span:first-child { border-bottom: 2px solid var(--ink-secondary); padding-bottom: 2px; }
+.wt-formula-frac > span:last-child { padding-top: 2px; }
+.wt-formula sup { font-size: 20px; line-height: 0; color: var(--brand-strong); }
+
+/* MeterList layers */
+.wt-meter-layers { gap: 8px; }
+.wt-meter-lrow { display: grid; column-gap: 24px; align-items: baseline; }
+.wt-meter-lrow .wt-meter-value { text-align: right; }
+.wt-meter-lhead { margin-bottom: 4px; }
+.wt-meter-lhead .wt-swatch, .wt-meter-lhead > :not(:first-child) { justify-self: end; }
+.wt-meter-lgroup { display: flex; flex-direction: column; gap: 4px; padding: 4px 12px; margin: 0 -12px; border-radius: var(--radius-sm); }
+.wt-meter-lgroup.wt-meter-hl { background: var(--surface-tint); }
+.wt-meter-lgroup.wt-meter-hl .wt-meter-label { color: var(--ink); font-weight: 700; }
+.wt-meter-ltrack { position: relative; height: 16px; border-radius: 8px; }
+.wt-meter-ltrack .wt-meter-fill { position: absolute; left: 0; top: 0; border-radius: 8px; }
+.wt-meter-hl .wt-meter-ltrack { background: var(--surface); }
+
+/* PlanFactPeriods */
+.wt-pfp { display: grid; column-gap: 0; font-family: var(--font-sans); font-variant-numeric: tabular-nums; min-width: 0; }
+.wt-pfp-key { padding: 4px 24px 4px 0; font: 700 24px/32px var(--font-sans); align-self: center; }
+.wt-pfp-key-fact { color: var(--brand-strong); }
+.wt-pfp-key-plan { color: var(--ink-muted); font-weight: 500; }
+.wt-pfp-cell { text-align: center; padding: 4px; }
+.wt-pfp-fact { font: 700 28px/32px var(--font-sans); color: var(--brand-strong); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.wt-pfp-bars { height: var(--wt-pfp-h); padding: 0; display: flex; align-items: flex-end; justify-content: center; gap: 8px; border-bottom: 2px solid var(--line-strong); }
+.wt-pfp-bar { display: block; width: 32px; border-radius: 6px 6px 0 0; }
+.wt-pfp-bar-plan { background: var(--chart-other); }
+.wt-pfp-bar-fact { background: var(--chart-1); }
+.wt-pfp-trend { width: 100%; height: var(--wt-pfp-h); overflow: visible; pointer-events: none; }
+.wt-pfp-trend line { stroke: var(--brand-strong); stroke-width: 2; stroke-dasharray: 4 6; }
+.wt-pfp-period { font: 700 24px/32px var(--font-sans); color: var(--ink); padding-top: 8px; }
+.wt-pfp-plan { font: 500 24px/32px var(--font-sans); color: var(--ink-secondary); border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+.wt-pfp-hl { background: var(--surface-tint); }
+.wt-card-tint .wt-pfp-hl { background: var(--surface); }
+
+/* PlanFactMatrix */
+.wt-pfm { margin: 0; font-family: var(--font-sans); font-variant-numeric: tabular-nums; min-width: 0; }
+.wt-pfm table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.wt-pfm th { font: 700 24px/32px var(--font-sans); color: var(--ink); text-align: left; padding: 8px 16px; }
+.wt-pfm thead th { font-size: 20px; line-height: 28px; color: var(--ink-secondary); text-align: center; border-bottom: 3px solid var(--ink); }
+.wt-pfm thead th:first-child { text-align: left; width: 22%; }
+.wt-pfm td { padding: 6px 16px; border-bottom: 2px solid var(--line); }
+.wt-pfm tbody th { border-bottom: 2px solid var(--line); }
+.wt-pfm-hl { background: var(--surface-tint); }
+.wt-pfm-pair { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 16px; align-items: center; }
+.wt-pfm-track { display: block; height: 12px; }
+.wt-pfm-bar { display: block; height: 100%; border-radius: 6px; }
+.wt-pfm-plan { background: var(--chart-other); }
+.wt-pfm-fact { background: var(--chart-1); }
+.wt-pfm-v { text-align: right; font-size: 24px; line-height: 30px; }
+.wt-pfm-v-plan { color: var(--ink-secondary); font-weight: 500; font-size: 20px; }
+.wt-pfm-v-fact { color: var(--ink); font-weight: 700; }
+.wt-pfm-note { margin-top: 12px; font: 500 20px/28px var(--font-sans); color: var(--ink-muted); }
+
+/* DataTable: колонка с полосой */
+.wt-td-bar { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.wt-td-track { display: block; width: 100%; height: 10px; border-radius: 5px; background: var(--chart-diverging-mid); overflow: hidden; }
+.wt-td-track > span { display: block; height: 100%; border-radius: 5px; }
+.wt-tr-hl .wt-td-track { background: var(--surface); }
+
+/* ProcessFlow: операторы, компактные плашки, итог со статусом */
+.wt-process-op { font: 800 40px/1 var(--font-sans); color: var(--brand-strong); }
+.wt-process-compact { gap: 16px; align-items: center; }
+.wt-process-compact .wt-process-step { flex-direction: row; align-items: center; gap: 16px; padding: 20px 24px; min-height: 0; }
+.wt-process-compact .wt-process-head:empty { display: none; }
+.wt-process-compact .wt-process-icon { width: 48px; height: 48px; }
+.wt-process-compact .wt-process-title { font-size: 28px; line-height: 36px; }
+.wt-process-compact .wt-process-arrow { font-size: 36px; }
+.wt-process-danger { background: var(--danger-soft); box-shadow: inset 0 0 0 2px var(--danger); }
+.wt-process-danger .wt-process-title { color: var(--danger-strong); }
+.wt-process-danger .wt-process-icon { background: var(--surface); color: var(--danger); }
+.wt-process-warning { background: var(--warning-soft); }
+.wt-process-warning .wt-process-icon { background: var(--surface); color: var(--warning-mark); }
+.wt-process-success { background: var(--success-soft); }
+.wt-process-success .wt-process-title { color: var(--success-strong); }
+.wt-process-success .wt-process-icon { background: var(--surface); color: var(--success); }
+.wt-process-brand { background: var(--surface-tint); box-shadow: inset 0 0 0 2px var(--brand-400); }
+
+/* NestedList: колонки и сквозные номера */
+.wt-nested-cols { display: grid; column-gap: 48px; row-gap: 32px; }
+.wt-nested-cols > li + li { border-left: 2px solid var(--line); padding-left: 24px; }
+.wt-nested-numitems ul li { padding-left: 48px; }
+.wt-nested-numitems ul li::before { display: none; }
+.wt-nested-num { position: absolute; left: 0; top: 4px; min-width: 32px; height: 32px; padding: 0 4px; box-sizing: border-box; border-radius: var(--radius-sm); background: var(--brand-50); color: var(--brand-strong); font: 700 24px/32px var(--font-sans); text-align: center; }
+
+/* PeriodModel */
+.wt-period-model { display: block; max-width: 100%; height: auto; font-family: var(--font-sans); }
+.wt-pm-head { font: 600 20px/1 var(--font-sans); fill: var(--ink-secondary); }
+.wt-pm-title { font: 700 28px/1 var(--font-sans); fill: var(--ink); }
+.wt-pm-task { font: 700 24px/1 var(--font-sans); fill: var(--ink); }
+.wt-pm-outcome { font: 700 24px/1 var(--font-sans); }
+
+/* MilestoneTimeline */
+.wt-mtl { margin: 0; font-family: var(--font-sans); max-width: 100%; }
+.wt-mtl svg { display: block; max-width: 100%; height: auto; }
+.wt-mtl-legend { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 16px; font: 500 20px/28px var(--font-sans); color: var(--ink-secondary); }
+.wt-mtl-keys { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.wt-mtl-key { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
+.wt-mtl-key i { width: 24px; height: 16px; border-radius: 4px; }
+.wt-mtl-note { color: var(--ink-muted); }
+.wt-mtl-month { font: 700 24px/1 var(--font-sans); fill: var(--on-brand); }
+.wt-mtl-lane { font: 700 24px/1 var(--font-sans); fill: var(--ink); }
+.wt-mtl-date { font: 700 20px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.wt-mtl-ms { font: 700 20px/1 var(--font-sans); }
+.wt-mtl-label { font: 500 20px/1 var(--font-sans); fill: var(--ink-secondary); }
+
+/* DataTable dense */
+.wt-table-dense { font-size: 24px; line-height: 32px; }
+.wt-table-dense th { padding: 8px 16px; font-size: 20px; line-height: 28px; }
+.wt-table-dense td { padding: 8px 16px; }
+.wt-meter-linline { gap: 4px; }
+.wt-meter-linline .wt-meter-lgroup { display: grid; align-items: center; column-gap: 24px; padding: 2px 12px; }
+.wt-meter-linline .wt-meter-value { font-size: 24px; line-height: 32px; }
+.wt-meter-linline .wt-meter-label { font-weight: 700; color: var(--ink); }

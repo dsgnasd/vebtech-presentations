@@ -168,8 +168,8 @@ export function collectDesign() {
     }
 
     // 6в. Подписи SVG с учётом масштаба: ужатая схема становится нечитаемой
-    const small = texts.filter((t) => t.svg && !t.p.closest('[data-allow-small]')).map((t) => { const m = t.p.getScreenCTM && t.p.getScreenCTM(); return { t, size: m ? (t.size * Math.hypot(m.a, m.b)) / k : t.size }; }).filter((x) => x.size < 22);
-    if (small.length) add('error', 'мелкая схема', `${short(small[0].t.text)}${small.length > 1 ? ` и ещё ${small.length - 1}` : ''}: на слайде ${Math.round(Math.min(...small.map((x) => x.size)))}px, минимум 24 — увеличить схему, сократить подписи`);
+    const small = texts.filter((t) => t.svg && !t.p.closest('[data-allow-small]')).map((t) => { const m = t.p.getScreenCTM && t.p.getScreenCTM(); return { t, size: m ? (t.size * Math.hypot(m.a, m.b)) / k : t.size }; }).filter((x) => x.size < 15.5);
+    if (small.length) add('error', 'мелкая схема', `${short(small[0].t.text)}${small.length > 1 ? ` и ещё ${small.length - 1}` : ''}: на слайде ${Math.round(Math.min(...small.map((x) => x.size)))}px, минимум 16 — увеличить схему, сократить подписи`);
 
     // 6г. Слипшиеся блоки: между соседними плашками нужен зазор
     const plates = (body ? [...body.querySelectorAll('*')] : []).filter((el) => !el.closest('svg, table, .wt-roadmap, .wt-matrix, .wt-pyramid, .wt-funnel, .wt-breakdown, .wt-footer, .wt-donut') && !(header && header.contains(el)) && visible(el) && surface(el)).map((el) => ({ el, ...box(el) })).filter((b) => b.w > 160 && b.h > 70);
@@ -213,11 +213,11 @@ export function collectDesign() {
     // 8. Шрифт
     for (const t of texts) {
       if (t.p.closest('[data-allow-small]')) continue;
-      if (t.size < 23.5 && !t.svg) add('error', 'мелкий текст', `${short(t.text)}: ${t.size}px, минимум 24`);
+      if (t.size < 15.5 && !t.svg) add('error', 'мелкий текст', `${short(t.text)}: ${t.size}px, минимум 16`);
       if (!/Manrope/.test(t.cs.fontFamily)) add('error', 'шрифт', `${short(t.text)}: не Manrope`);
     }
-    const custom = new Set(texts.filter((t) => !t.svg && !/\bwt-/.test(t.p.className) && !t.p.closest('.wt-slide-header') && t.p.closest('[style*="font-size"]') && ![24, 26, 28, 32, 36, 40, 48, 56, 64, 80, 96].includes(t.size)).map((t) => t.size));
-    if (custom.size && !service) add('warn', 'кегль вне шкалы', `${[...custom].join(', ')}px — взять Heading, Text или кегль из шкалы 24–28–32–36–48–64`);
+    const custom = new Set(texts.filter((t) => !t.svg && !/\bwt-/.test(t.p.className) && !t.p.closest('.wt-slide-header') && t.p.closest('[style*="font-size"]') && ![16, 20, 24, 26, 28, 32, 36, 40, 48, 56, 64, 80, 96].includes(t.size)).map((t) => t.size));
+    if (custom.size && !service) add('warn', 'кегль вне шкалы', `${[...custom].join(', ')}px — взять Heading, Text или кегль из шкалы 16–20–24–28–32–36–48–64`);
 
     // 9. Контраст текста и подложки
     for (const t of texts) {

@@ -16,6 +16,7 @@ import { svgToItems } from './lib/svg-vector.mjs';
 import { chartSpec, sheetData, chartXml, totalsFormulas } from './lib/native-chart.mjs';
 import { reviewProblems } from './design-gate.mjs';
 import { numberProblems } from './number-check.mjs';
+import { textProblems } from './text-check.mjs';
 
 const DS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../design-system');
 const requireDs = createRequire(path.join(DS, 'package.json'));
@@ -38,7 +39,7 @@ const DRAFT = args.includes('--draft');
 const deckDir = path.dirname(path.resolve(htmlPath));
 const metaPath = path.join(deckDir, 'meta.json');
 const deckMeta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, 'utf8')) : {};
-const notReady = deckMeta.design ? [...reviewProblems(deckDir), ...numberProblems(deckMeta)] : [];
+const notReady = deckMeta.design ? [...reviewProblems(deckDir), ...numberProblems(deckMeta), ...textProblems(deckMeta)] : [];
 if (notReady.length && !DRAFT) { console.error('✗ PPTX не выгружен, проверка не пройдена:\n  - ' + notReady.join('\n  - ') + '\nПорядок — скил design-check. Рабочая копия — с --draft.'); process.exit(1); }
 const outPath = outArg || path.join(path.dirname(htmlPath), path.basename(path.dirname(path.resolve(htmlPath))).replace(/^\d{4}-\d{2}-\d{2}-/, '') + (notReady.length ? '-draft.pptx' : '.pptx'));
 const PX = 1 / 96; // 1920px = 20in

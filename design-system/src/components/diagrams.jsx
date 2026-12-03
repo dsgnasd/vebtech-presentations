@@ -26,9 +26,11 @@ export function Checklist({ items = [], className, style }) {
 }
 
 /* NestedList: двухуровневый список (тезис → подпункты) */
-export function NestedList({ items = [], numbered = false, className, style }) {
+// columns — группы в колонки; numberItems — сквозная нумерация подпунктов (ссылки «1…11» со схемы)
+export function NestedList({ items = [], numbered = false, columns = 1, numberItems = false, className, style }) {
+  let k = 0;
   return (
-    <ol className={cx('wt-nested', className)} style={style}>
+    <ol className={cx('wt-nested', columns > 1 && 'wt-nested-cols', numberItems && 'wt-nested-numitems', className)} style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, ...style } : style}>
       {items.map((it, i) => (
         <li key={i}>
           <Bullet variant={numbered ? 'number' : 'hex'} index={i + 1} />
@@ -36,7 +38,7 @@ export function NestedList({ items = [], numbered = false, className, style }) {
             <div className="wt-nested-title">{it.title}</div>
             {it.items && it.items.length ? (
               <ul>
-                {it.items.map((s, j) => <li key={j}>{s}</li>)}
+                {it.items.map((s, j) => { k += 1; return <li key={j}>{numberItems ? <span className="wt-nested-num">{k}</span> : null}{s}</li>; })}
               </ul>
             ) : null}
           </div>
@@ -278,20 +280,25 @@ export function PhaseTimeline({ start, end, width = 1728, spans = [], milestones
 
 /* =================== ДИАГРАММЫ =================== */
 
-export function ProcessFlow({ steps = [], numbered = true, className, style }) {
+// operators=['+', '→'] — знаки между шагами вместо стрелок («A + B → итог»); compact — плашки в строку;
+// step.tone: 'danger' | 'warning' | 'success' | 'brand' — итог со статусом (вместе с icon и словом).
+export function ProcessFlow({ steps = [], numbered = true, operators, compact = false, className, style }) {
   return (
-    <div className={cx('wt-process', className)} style={style}>
+    <div className={cx('wt-process', compact && 'wt-process-compact', className)} style={style}>
       {steps.map((s, i) => (
         <React.Fragment key={i}>
-          <div className="wt-process-step">
+          <div className={cx('wt-process-step', s.tone && 'wt-process-' + s.tone)}>
             <div className="wt-process-head">
               {s.icon ? <span className="wt-process-icon"><Icon name={s.icon} size={40} /></span> : null}
-              {numbered ? <span className="wt-process-num">{String(i + 1).padStart(2, '0')}</span> : null}
+              {numbered && !compact ? <span className="wt-process-num">{String(i + 1).padStart(2, '0')}</span> : null}
             </div>
             <div className="wt-process-title">{nbsp(s.title)}</div>
             {s.text ? <div className="wt-process-text">{nbsp(s.text)}</div> : null}
           </div>
-          {i < steps.length - 1 ? <div className="wt-process-arrow"><Icon name="chevron-right" size={40} strokeWidth={2.5} /></div> : null}
+          {i < steps.length - 1 ? (
+            operators && operators[i] ? <div className="wt-process-arrow wt-process-op" aria-label={operators[i] === '+' ? 'и' : 'приводит к'}>{operators[i]}</div>
+              : <div className="wt-process-arrow"><Icon name="chevron-right" size={compact ? 32 : 40} strokeWidth={2.5} /></div>
+          ) : null}
         </React.Fragment>
       ))}
     </div>
@@ -430,9 +437,22 @@ export function Pyramid({ levels = [], width = 1000, variant = 'pyramid', classN
 
 /* =================== ТАБЛИЦЫ =================== */
 
-export function DataTable({ columns = [], rows = [], highlightRow, zebra = false, className, style }) {
+// Колонка с bar: { max, color? } — число над тонкой полосой (доля, процент); format — своё форматирование чисел колонки
+function barCell(v, c, hl) {
+  const x = typeof v === 'number' ? v : parseFloat(String(v).replace(/\s/g, '').replace(',', '.')) || 0;
+  const p = Math.max(0, Math.min(100, (x / (c.bar.max || 100)) * 100));
   return (
-    <table className={cx('wt-table', zebra && 'wt-table-zebra', className)} style={style}>
+    <div className="wt-td-bar">
+      <span>{c.format ? c.format(v) : typeof v === 'number' ? fmt(v) : v}</span>
+      <span className="wt-td-track" aria-hidden="true"><span style={{ width: p + '%', background: c.bar.color || (hl ? 'var(--chart-1)' : 'var(--brand-400)') }} /></span>
+    </div>
+  );
+}
+
+// dense — плотная таблица отчёта: 24px, строки ниже (для полных таблиц источника)
+export function DataTable({ columns = [], rows = [], highlightRow, zebra = false, dense = false, className, style }) {
+  return (
+    <table className={cx('wt-table', zebra && 'wt-table-zebra', dense && 'wt-table-dense', className)} style={style}>
       <thead>
         <tr>{columns.map((c, i) => <th key={i} className={c.align === 'right' ? 'wt-num' : ''} style={{ width: c.width }}>{c.title}</th>)}</tr>
       </thead>
@@ -441,7 +461,8 @@ export function DataTable({ columns = [], rows = [], highlightRow, zebra = false
           <tr key={ri} className={ri === highlightRow || r.highlight ? 'wt-tr-hl' : ''}>
             {columns.map((c, ci) => {
               const v = Array.isArray(r) ? r[ci] : r[c.key];
-              return <td key={ci} className={cx(c.align === 'right' && 'wt-num', ci === 0 && 'wt-td-strong')}>{typeof v === 'number' ? fmt(v) : v}</td>;
+              const hl = ri === highlightRow || r.highlight;
+              return <td key={ci} className={cx(c.align === 'right' && 'wt-num', ci === 0 && 'wt-td-strong')}>{c.bar ? barCell(v, c, hl) : c.format && v != null && v !== '' ? c.format(v) : typeof v === 'number' ? fmt(v) : v}</td>;
             })}
           </tr>
         ))}
@@ -474,4 +495,195 @@ export function ComparisonTable({ options = [], features = [], highlight = 0, cl
       </tbody>
     </table>
   );
+}
+
+/* =================== МОДЕЛИ И КАЛЕНДАРИ =================== */
+
+/* PeriodModel: задачи в отчётном периоде — уложилась, остановлена, вышла за период */
+const OUTCOME = {
+  done: { fill: 'var(--success)', ink: 'var(--success-strong)', label: 'Завершено', icon: 'M-6 0l4 4 8-8' },
+  stopped: { fill: 'var(--danger)', ink: 'var(--danger-strong)', label: 'Остановлено', icon: 'M-5-5l10 10m0-10l-10 10' },
+  overflow: { fill: 'var(--danger)', ink: 'var(--danger-strong)', label: 'Не завершено в периоде' },
+};
+export function PeriodModel({ scenarios = [], width = 1000, periodLabel = 'Отчётный период', afterLabel = 'После', title, className, style }) {
+  const tasks = scenarios.flatMap((sc) => sc.tasks || []);
+  const maxEnd = Math.max(1, ...tasks.map((t) => t.end));
+  const P = maxEnd > 1 ? Math.round(width * 0.72) : width;
+  const x = (t) => Math.min(width - 2, t * P);
+  const HEAD = 36, TITLE = 40, ROW = 52, BAR = 40, NOTE = 34, GAP = 20;
+  let y = HEAD + 8;
+  const blocks = scenarios.map((sc) => {
+    const rows = Math.max(0, ...(sc.tasks || []).map((t) => t.row ?? 0)) + 1;
+    const over = (sc.tasks || []).some((t) => t.end > 1);
+    const b = { sc, y, rows };
+    y += TITLE + rows * ROW + (over ? NOTE : 0) + GAP;
+    return b;
+  });
+  const height = y - GAP + 8;
+  const aria = title || scenarios.map((sc) => sc.title + ': ' + (sc.tasks || []).map((t) => `${t.label} — ${(t.outcomeLabel || (OUTCOME[t.outcome] || {}).label || '').toLowerCase()}`).join(', ')).join('. ');
+  return (
+    <svg className={cx('wt-period-model', className)} style={style} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={aria} data-visual="PeriodModel">
+      <rect x="0" y={HEAD} width={P} height={height - HEAD} rx="16" fill="var(--brand-50)" />
+      <text x={P / 2} y="26" textAnchor="middle" className="wt-pm-head">{periodLabel}</text>
+      {P < width ? <text x={(P + width) / 2} y="26" textAnchor="middle" className="wt-pm-head">{afterLabel}</text> : null}
+      {blocks.map((b, bi) => (
+        <g key={bi}>
+          {bi > 0 ? <path d={`M16 ${b.y - GAP / 2 - 6}H${width - 16}`} stroke="var(--line)" strokeWidth="2" /> : null}
+          <text x="24" y={b.y + 30} className="wt-pm-title">{b.sc.title}</text>
+          {(b.sc.tasks || []).map((t, ti) => {
+            const o = OUTCOME[t.outcome] || {};
+            const ty = b.y + TITLE + (t.row ?? 0) * ROW;
+            const x0 = x(t.start || 0) + 16, x1 = x(Math.min(t.end, 1)), xe = x(t.end);
+            const mid = ty + BAR / 2;
+            const word = t.outcomeLabel || o.label;
+            const markerRight = x1 + 32 + estW(word, 13) < P - 8;
+            return (
+              <g key={ti}>
+                <rect x={x0} y={ty} width={Math.max(8, x1 - x0)} height={BAR} rx="10" fill="var(--brand-100)" />
+                <text x={x0 + 16} y={mid + 8} className="wt-pm-task">{t.label}</text>
+                {t.end > 1 ? (
+                  <g>
+                    <path d={`M${x1} ${ty}H${xe - 22}L${xe} ${mid}L${xe - 22} ${ty + BAR}H${x1}Z`} fill="var(--danger-soft)" stroke={o.fill || 'var(--danger)'} strokeWidth="2" />
+                    <text x={xe} y={ty + BAR + 30} textAnchor="end" className="wt-pm-outcome" fill={o.ink || 'var(--danger-strong)'}>{word}</text>
+                  </g>
+                ) : o.icon ? (
+                  <g>
+                    <circle cx={x1} cy={mid} r="18" fill={o.fill} />
+                    <path d={o.icon} transform={`translate(${x1} ${mid})`} fill="none" stroke="var(--surface)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <text x={markerRight ? x1 + 30 : x1 - 30} y={mid + 9} textAnchor={markerRight ? 'start' : 'end'} className="wt-pm-outcome" fill={o.ink}>{word}</text>
+                  </g>
+                ) : null}
+              </g>
+            );
+          })}
+        </g>
+      ))}
+      {P < width ? <path d={`M${P} ${HEAD}V${height}`} stroke="var(--line-strong)" strokeWidth="2" strokeDasharray="6 6" /> : null}
+    </svg>
+  );
+}
+
+/* MilestoneTimeline: дорожки (периоды, договоры) на календаре месяцев — этапы отрезками, даты в одну линию, вехи плашками */
+const MT_TONE = {
+  brand: { stroke: 'var(--chart-1)', ink: 'var(--brand-strong)' },
+  success: { stroke: 'var(--success)', ink: 'var(--success-strong)', icon: true },
+  danger: { stroke: 'var(--danger)', ink: 'var(--danger-strong)' },
+};
+// Даты в одну линию: соседние подписи не ближе gap; сдвиг делится между проходами слева и справа
+function spreadCenters(ticks, gap, lo, hi) {
+  let left = lo - gap;
+  const fwd = ticks.map((t) => (left = Math.max(t, left + gap)));
+  let right = hi + gap;
+  const back = [];
+  for (let i = ticks.length - 1; i >= 0; i--) back[i] = right = Math.min(ticks[i], right - gap);
+  return ticks.map((_, i) => (fwd[i] + back[i]) / 2);
+}
+export function MilestoneTimeline({ start, end, lanes = [], stages = [], width = 1728, laneLabelWidth = 160, note, title, className, style }) {
+  const s = ymd(start), e = ymd(end);
+  const n = (e.y - s.y) * 12 + (e.m - s.m) + 1;
+  const X0 = laneLabelWidth, W = width - X0, cw = W / n;
+  const idx = (p) => (p.y - s.y) * 12 + (p.m - s.m);
+  const x = (date) => { const p = ymd(date); const dim = new Date(p.y, p.m, 0).getDate(); return X0 + Math.max(0, Math.min(W, (idx(p) + (p.d - 1) / dim) * cw)); };
+  const months = Array.from({ length: n }, (_, i) => { const m = ((s.m - 1 + i) % 12) + 1; const y = s.y + Math.floor((s.m - 1 + i) / 12); return { y, m, i }; });
+  const stageOf = (k) => stages.find((st) => st.key === k);
+  const HEAD = 48, MS = 40, BAR = 20, LBL = 30;
+  let top = HEAD + 16;
+  const L = lanes.map((ln) => {
+    const ev = (ln.events || []).map((ev, i) => ({ ...ev, i, px: x(ev.date) }));
+    const centers = spreadCenters(ev.map((v) => v.px), 64, X0 + 32, width - 32);
+    ev.forEach((v, i) => { v.cx = centers[i]; });
+    // вехи: плашки над датой, без наездов
+    let lastRight = -Infinity;
+    const ms = ev.filter((v) => v.milestone).map((v) => {
+      const w = estW(v.label, 12) + (MT_TONE[v.milestone]?.icon ? 72 : 40);
+      let left = Math.max(X0, Math.min(width - w, v.cx - w / 2));
+      left = Math.max(left, lastRight + 16);
+      lastRight = left + w;
+      return { ...v, w, left };
+    });
+    // подписи событий: под отрезком, в один-два ряда
+    const rowsRight = [];
+    const lbl = ev.filter((v) => v.label && !v.milestone).map((v) => {
+      const w = estW(v.label, 11) + 16;
+      const left = Math.max(X0, Math.min(width - w, v.cx - w / 2));
+      let r = rowsRight.findIndex((rr) => left >= rr + 16);
+      if (r < 0) { r = rowsRight.length; rowsRight.push(-Infinity); }
+      rowsRight[r] = left + w;
+      return { ...v, w, left, row: r };
+    });
+    const hasMs = ms.length > 0;
+    const msY = top + 4, dateY = msY + (hasMs ? MS + 8 : 0) + 22, barY = dateY + 12, lblY = barY + BAR + (rowsRight.length ? 12 : 4);
+    const h = (lblY - top) + rowsRight.length * LBL + 8;
+    const lane = { ln, ev, ms, lbl, top, h, msY, dateY, barY, lblY };
+    top += h + 8;
+    return lane;
+  });
+  const height = top + 4;
+  const quarterStart = (m) => (m - 1) % 3 === 0;
+  return (
+    <figure className={cx('wt-mtl', className)} style={{ width, ...style }} aria-label={title}>
+      {stages.length || note ? (
+        <figcaption className="wt-mtl-legend">
+          <span className="wt-mtl-keys">{stages.map((st, i) => <LegendSwatchInline key={i} color={st.color || `var(--chart-${i + 1})`} label={st.label} />)}</span>
+          {note ? <span className="wt-mtl-note">{note}</span> : null}
+        </figcaption>
+      ) : null}
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title || 'Календарь этапов'} data-visual="MilestoneTimeline">
+        {L.map((l, li) => (l.ln.highlight ? <rect key={'h' + li} x="0" y={l.top - 4} width={width} height={l.h} rx="16" fill="var(--brand-50)" /> : null))}
+        {months.map((mo) => (mo.i > 0 ? <path key={'r' + mo.i} d={`M${X0 + mo.i * cw} ${HEAD}V${height}`} stroke={quarterStart(mo.m) ? 'var(--brand-200)' : 'var(--line)'} strokeWidth="2" /> : null))}
+        <rect x={X0} y="0" width={W} height={HEAD} rx="12" fill="var(--brand-strong)" />
+        {months.map((mo) => (
+          <g key={'m' + mo.i}>
+            {mo.i > 0 ? <path d={`M${X0 + mo.i * cw} ${quarterStart(mo.m) ? 0 : 10}V${quarterStart(mo.m) ? HEAD : HEAD - 10}`} stroke="var(--on-brand)" strokeOpacity={quarterStart(mo.m) ? 0.9 : 0.35} strokeWidth="2" />
+              : null}
+            <text x={X0 + (mo.i + 0.5) * cw} y="32" textAnchor="middle" className="wt-mtl-month">{MONTHS_SHORT[mo.m - 1] + (mo.i === 0 || mo.m === 1 ? ' ’' + String(mo.y).slice(2) : '')}</text>
+          </g>
+        ))}
+        {L.map((l, li) => {
+          const cy = l.barY + BAR / 2;
+          return (
+            <g key={li}>
+              <text x="8" y={cy + 9} className="wt-mtl-lane">{l.ln.label}</text>
+              {(l.ln.segments || []).map((sg, si) => {
+                const a = l.ev[sg.from], b = l.ev[sg.to];
+                if (!a || !b) return null;
+                const st = stageOf(sg.stage);
+                return st ? <rect key={si} x={a.px} y={l.barY} width={Math.max(4, b.px - a.px)} height={BAR} rx="6" fill={st.color || `var(--chart-${stages.indexOf(st) + 1})`} />
+                  : <path key={si} d={`M${a.px} ${cy}H${b.px}`} stroke="var(--line-strong)" strokeWidth="4" strokeLinecap="round" />;
+              })}
+              {l.ev.map((v) => {
+                const t = MT_TONE[v.milestone];
+                return (
+                  <g key={v.i}>
+                    <text x={v.cx} y={l.dateY} textAnchor="middle" className="wt-mtl-date" fill={t ? t.ink : 'var(--ink)'}>{v.dateLabel || ddmm(v.date)}</text>
+                    <circle cx={v.px} cy={cy} r={t ? 10 : 6} fill="var(--surface)" stroke={t ? t.stroke : 'var(--line-strong)'} strokeWidth={t ? 4 : 3} />
+                  </g>
+                );
+              })}
+              {l.ms.map((v) => {
+                const t = MT_TONE[v.milestone] || MT_TONE.brand;
+                return (
+                  <g key={'ms' + v.i}>
+                    <rect x={v.left} y={l.msY} width={v.w} height={MS} rx="10" fill="var(--surface)" stroke={t.stroke} strokeWidth="2" />
+                    <rect x={v.left} y={l.msY} width="8" height={MS} rx="4" fill={t.stroke} />
+                    {t.icon ? (
+                      <g transform={`translate(${v.left + 32} ${l.msY + MS / 2})`}>
+                        <circle r="11" fill={t.stroke} />
+                        <path d="M-5 0l3.5 3.5 6.5-7" fill="none" stroke="var(--surface)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                      </g>
+                    ) : null}
+                    <text x={t.icon ? v.left + 56 : v.left + v.w / 2 + 4} y={l.msY + 27} textAnchor={t.icon ? 'start' : 'middle'} className="wt-mtl-ms" fill={t.ink}>{v.label}</text>
+                  </g>
+                );
+              })}
+              {l.lbl.map((v) => <text key={'l' + v.i} x={v.left + v.w / 2} y={l.lblY + v.row * LBL + 22} textAnchor="middle" className="wt-mtl-label">{v.label}</text>)}
+            </g>
+          );
+        })}
+      </svg>
+    </figure>
+  );
+}
+function LegendSwatchInline({ color, label }) {
+  return <span className="wt-mtl-key"><i style={{ background: color }} />{label}</span>;
 }
